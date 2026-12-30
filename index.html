@@ -620,7 +620,7 @@ function paintMessages(){
       m.reply&&el("div",{className:"quote"},m.reply),
       img&&el("img",{src:img,alt:"",onload:()=>{if(stick)box.scrollTop=box.scrollHeight},onclick:e=>{e.stopPropagation();zoom(img)}}),
       audio&&el("audio",{controls:true,src:audio,onclick:e=>e.stopPropagation()}),
-      ...(m.call||m.contact?[]:m.text?.includes("#room/")?[m.text.split("#room/")[0]]:rich(m.text||"")),m.text?.includes("#room/")&&btn("Войти в комнату",e=>{e.stopPropagation();openRoom(m.text.split("#room/")[1].trim())},"btn wide"),reactions.length&&el("div",{className:"react"},...reactions.map(sticker)),
+      ...(m.call||m.contact?[]:m.text?.includes("#room/")?[m.text.split("#room/")[0]]:rich(m.text||"")),m.text?.includes("#room/")&&btn("Войти в комнату",e=>{e.stopPropagation();openRoom(m.text.split("#room/")[1].trim())},"btn wide"),reactions.length>0&&el("div",{className:"react"},...reactions.map(sticker)),
       el("small",{},(m.edited?"изм. ":"")+clock(m.createdAt),mine?el("span",{className:"ticks"+(seenAt>=ms(m.createdAt)?" read":"")},icon(seenAt>=ms(m.createdAt)?"ticks":"tick")):""));
     b.onclick=()=>messageMenu(m);m.fresh=false;
     const day=dayName(m.createdAt);if(day===lastDay)return b;lastDay=day;const f=document.createDocumentFragment();f.append(el("div",{className:"day"},day),b);return f}));
