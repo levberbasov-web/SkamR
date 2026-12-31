@@ -401,6 +401,15 @@ body:has(#rules:not([hidden])) #dlg::backdrop{background:#000c}
 #rules .sheet-in{max-width:520px;margin:auto;padding:20px 18px 40px;line-height:1.55}
 #rules h3{margin:18px 0 6px}
 #rules ul{padding-left:20px}
+/* ---------- скорость: без размытий и постоянных перерисовок ---------- */
+.ava.wreath>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.glass,header,nav,html.light nav{backdrop-filter:none}
+.glass{background-color:#ffffff12}
+header{background:#160b1dfa}
+html.light header{background:#fffffffa}
+body::before,header b,#title,#auth h1,.btn.gold,.cover,nav .new,.dot,.ava.wreath::after,.pf-garland::before,.pf-garland::after,.pf-snow::after,body.holiday header::after{animation:none!important}
+.post{content-visibility:auto;contain-intrinsic-size:auto 320px}
+.pf-garland::before{top:0}.pf-garland::after{bottom:0}.pf-snow::before{top:0}
 </style>
 </head>
 <body>
@@ -600,6 +609,9 @@ function route(){
   if(name!=="chat"){window.scrollTo(0,0);const v=$("view");v.classList.add("enter");clearTimeout(route.t);route.t=setTimeout(()=>v.classList.remove("enter"),900);render()}
 }
 function refresh(){
+  if(refresh.t)return;refresh.t=setTimeout(()=>{refresh.t=0;if(me)redraw()},180);
+}
+function redraw(){
   $("dot").hidden=!chats.some(unread);
   const {name}=page();
   if(name==="chat"){header();return}
@@ -1958,7 +1970,7 @@ function inventory(){
 }
 function snowfall(){
   const box=el("div",{id:"flakes",ariaHidden:"true"});
-  for(let i=0;i<28;i++){const f=el("i");const size=2+Math.random()*4;f.style.cssText=`left:${Math.random()*100}%;width:${size}px;height:${size}px;animation-duration:${7+Math.random()*9}s;animation-delay:${-Math.random()*16}s;opacity:${.3+Math.random()*.5}`;box.append(f)}
+  for(let i=0;i<10;i++){const f=el("i");const size=2+Math.random()*4;f.style.cssText=`left:${Math.random()*100}%;width:${size}px;height:${size}px;animation-duration:${7+Math.random()*9}s;animation-delay:${-Math.random()*16}s;opacity:${.3+Math.random()*.5}`;box.append(f)}
   document.body.append(box);
 }
 snowfall();
