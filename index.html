@@ -321,6 +321,38 @@ body.holiday header::after{content:"";position:absolute;left:0;right:0;bottom:-5
   #shorts{left:220px;box-shadow:0 0 0 100vmax #000}
   .short .side,.short .cap{bottom:24px}
 }
+/* ---------- инвентарь и панель рамки ---------- */
+.ava.wreath{cursor:pointer}
+.ava.f-neon::after{animation-duration:1s}
+.ava.f-banana::before{animation:spin 14s linear infinite}
+.ava.f-banana::after{display:none}
+.ava.f-crown::after{animation:none;filter:drop-shadow(0 0 3px #ffd75e)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.btn.gold{background:linear-gradient(120deg,#ffd75e,#ff9a3d,#ffd75e);background-size:200% auto;color:#321800;border:0;font-weight:700;animation:shine 4s linear infinite}
+.slots{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+.slot{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 8px 10px;border-radius:20px;border:1px solid #ffffff22;background:radial-gradient(circle at 50% 30%,var(--rc,#ffffff18),transparent 75%)}
+.slot .ava.huge{width:72px;height:72px;font-size:28px;margin:0 0 10px;pointer-events:none}
+.slot.on{border:2px solid #5dffa0;box-shadow:0 0 16px #5dffa055}
+.slot.locked{filter:grayscale(.85);opacity:.55}
+.r-ny{--rc:#1f9d5566}.r-snow{--rc:#7fc8ff55}.r-neon{--rc:#ff3df055}.r-banana{--rc:#a83dff55}.r-star{--rc:#ffd75e55}.r-crown{--rc:#ffb02066}
+#sheet{position:fixed;inset:0;z-index:15;display:flex;align-items:flex-end;justify-content:center;background:#0009}
+#sheet[hidden]{display:none}
+#sheet .panel{width:min(100%,520px);max-height:88vh;overflow-y:auto;padding:12px 18px calc(18px + env(safe-area-inset-bottom));border-radius:30px 30px 0 0;border:1px solid #ffffff2a;border-bottom:0;background:radial-gradient(circle at 50% 12%,var(--rc,#ffffff18),transparent 55%),#1d1028;color:#fff;text-align:center;animation:rise .28s ease-out}
+@keyframes rise{from{transform:translateY(100%)}}
+#sheet .grip{width:42px;height:5px;margin:0 auto 30px;border-radius:3px;background:#ffffff44}
+#sheet h3{margin:6px 0;font-size:22px}
+#sheet .text,#sheet .muted{margin:8px 0}
+.rarity{display:inline-block;padding:3px 12px;border-radius:12px;background:var(--rc,#ffffff22);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+/* ---------- праздник ---------- */
+#flakes{display:none;position:fixed;inset:0;z-index:4;overflow:hidden;pointer-events:none}
+body.holiday #flakes{display:block}
+#flakes i{position:absolute;top:-10px;border-radius:50%;background:#fff;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(30px,105vh)}}
+html.calm #flakes{display:none}
+body.holiday .cover{background:radial-gradient(circle at 12% 62%,#ff4d68 7px,#ffd1d8 8px,transparent 9px),radial-gradient(circle at 26% 34%,#ffd75e 6px,transparent 7px),radial-gradient(circle at 76% 40%,#5dffd0 6px,transparent 7px),radial-gradient(circle at 90% 66%,#7fb8ff 8px,transparent 9px),radial-gradient(#ffffff99 1px,transparent 2px) 0 0/22px 18px,linear-gradient(120deg,#0f5132,#7a1f8f,#a3163a,#0f5132);background-size:auto,auto,auto,auto,22px 18px,300% auto}
+body.holiday .post{border-color:#ffffff33;box-shadow:0 8px 26px #0005,inset 0 3px 0 #dff4ff66,0 0 18px #b45cff22}
+body.holiday header img{filter:drop-shadow(0 0 8px #ffd75e)}
+body.holiday .tabs .btn.primary,body.holiday nav .new{box-shadow:0 0 18px #ff5b91aa}
 </style>
 </head>
 <body>
@@ -357,6 +389,7 @@ body.holiday header::after{content:"";position:absolute;left:0;right:0;bottom:-5
   <button type="button" class="icon" id="shortsBack" aria-label="Назад"><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
   <button type="button" class="icon" id="shortsAdd" aria-label="Добавить Shorts"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
 </div>
+<div id="sheet" hidden></div>
 <div id="chat" hidden>
   <div class="who"><button class="icon" id="chatBack" aria-label="Назад"><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button id="chatWho" class="who"></button><button class="icon" id="chatCall" aria-label="Звонок" style="margin-left:auto"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-3 2a11 11 0 005 5l2-3 5 2v4c-9 2-17-6-15-15z"/></svg></button><button class="icon" id="chatVideo" aria-label="Видеозвонок"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h12v12H3zM15 10l6-4v12l-6-4"/></svg></button><button class="icon" id="chatMenu" aria-label="Меню чата"><svg class="i" viewBox="0 0 24 24"><path d="M12 5h.1M12 12h.1M12 19h.1"/></svg></button></div>
   <div id="pinBar" hidden></div><input id="chatSearch" placeholder="Поиск по сообщениям" hidden>
@@ -407,7 +440,7 @@ const PATHS={"sound": "M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010
 function icon(n){const ns="http://www.w3.org/2000/svg",g=document.createElementNS(ns,"svg"),p=document.createElementNS(ns,"path");g.setAttribute("class","i");g.setAttribute("viewBox","0 0 24 24");p.setAttribute("d",PATHS[n]);g.append(p);return g}
 function labelled(n,text,onclick,cls){const b=btn("",onclick,cls);b.replaceChildren(icon(n),text?" "+text:"");b.setAttribute("aria-label",n);return b}
 function photoEl(src,onclick){const i=el("img",{className:"photo",src,alt:"",onclick});i.onerror=()=>i.replaceWith(el("div",{className:"broken"},"Это фото больше не доступно. Загрузи его заново."));return i}
-function avatar(uid,cls=""){const p=profile(uid),a=el("div",{className:"ava "+cls});if(hasFrame(uid))a.classList.add("wreath");a.style.setProperty("--h",[...String(uid)].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,7));if(safeImg(p.avatar))a.append(el("img",{src:p.avatar,alt:""}));else a.textContent=(p.name||"?")[0].toUpperCase();return a}
+function avatar(uid,cls=""){const p=profile(uid),a=el("div",{className:"ava "+cls});const worn=wornFrame(uid);if(worn)a.classList.add("wreath","f-"+worn);if((worn||uid===me?.uid)&&(cls==="big"||cls==="huge"))a.onclick=()=>{if(!a.closest("dialog"))frameSheet(uid)};a.style.setProperty("--h",[...String(uid)].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,7));if(safeImg(p.avatar))a.append(el("img",{src:p.avatar,alt:""}));else a.textContent=(p.name||"?")[0].toUpperCase();return a}
 const data=d=>({id:d.id,...d.data({serverTimestamps:"estimate"})});
 const ms=t=>t?.toMillis?.()||0;
 const when=t=>t?t.toDate().toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
@@ -456,7 +489,7 @@ function watch(q,set){subs.push(onSnapshot(q,s=>{set(s.docs.map(data));refresh()
 function stopAll(){
   gateSubs.forEach(f=>f());gateSubs=[];serverMode="open";$("fx").replaceChildren();
   endCall();prefs={};heard=new Map();blocks=new Set();maintenance=false;$("works").hidden=true;
-  closeStage();closeShorts();stopSeeding();seeds=new Map();badPeers.clear();frameTry=0;
+  closeStage();closeSheet();closeShorts();stopSeeding();seeds=new Map();badPeers.clear();frameTry=0;
   [...subs,...viewSubs].forEach(f=>f());subs=[];viewSubs=[];if(postsSub)postsSub();postsSub=null;
   timers.forEach(clearInterval);timers=[];closeChat();
   people=new Map();presence=new Map();posts=[];stories=[];chats=[];follows=[];saved=[];savedPosts=[];userPosts=[];userPostsOf="";tab="all";feedSize=12;
@@ -502,6 +535,7 @@ onAuthStateChanged(auth,async user=>{
 const go=h=>{if(location.hash==="#"+h)route();else location.hash=h};
 const page=()=>{const [name,id]=location.hash.slice(1).split("/");return{name:name||"home",id}};
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+window.addEventListener("hashchange",()=>closeSheet());
 window.addEventListener("hashchange",()=>{closeStage();$("viewer").hidden=true;if($("dlg").open)$("dlg").close();if(me)route()});
 function route(){
   viewSubs.forEach(f=>f());viewSubs=[];
@@ -567,7 +601,7 @@ function postCard(p){
   const photo=imgs.length?el("div",{className:"photos"+(imgs.length>1?" many":"")},...imgs.map(shot)):(p.mediaURL||p.image)&&el("div",{className:"broken"},"Старое фото или видео недоступно. Загрузи его заново.");
   const tile=p.short&&el("button",{type:"button",className:"shorttile",ariaLabel:"Смотреть Shorts",onclick:()=>go("shorts/"+p.id)},el("img",{src:safeImg(p.thumb),alt:""}),icon("play"),el("span",{},"Shorts"));
   return el("article",{className:"glass post"},
-    el("div",{className:"who"},avatar(p.uid),el("div",{},el("b",{onclick:()=>go("user/"+p.uid)},who(p.uid)),el("div",{className:"muted"},when(p.createdAt)+(p.edited?" · изменено":""))),
+    el("div",{className:"who"},Object.assign(avatar(p.uid),{onclick:()=>wornFrame(p.uid)?frameSheet(p.uid):go("user/"+p.uid)}),el("div",{},el("b",{onclick:()=>go("user/"+p.uid)},who(p.uid)),el("div",{className:"muted"},when(p.createdAt)+(p.edited?" · изменено":""))),
       p.uid===me.uid&&labelled("edit","",()=>editPost(p),"icon"),
       (p.uid===me.uid||isAdmin())&&labelled("trash","",tryDo(async()=>{if(confirm("Удалить публикацию?")){await dropPost(p.id,p);if(page().name==="post")go("home")}}),"icon")),
     p.repostOf&&el("div",{className:"muted"},"Репост от ",who(p.repostOf)),
@@ -644,7 +678,7 @@ function profileView(v,uid){
   const p=profile(uid),own=uid===me.uid,mine=userPostsOf===uid?userPosts:[],following=follows.some(f=>f.id===me.uid+"_"+uid);
   const stat=(n,label,ids)=>el("div",{onclick:()=>ids&&dialog(label,...(ids.length?ids.map(i=>personRow({id:i,...profile(i)})):[el("div",{className:"empty"},"Пока никого")]))},el("b",{},String(n)),el("span",{className:"muted"},label));
   const actions=el("div",{className:"actions",style:"justify-content:center;flex-wrap:wrap"});
-  if(own)actions.append(btn("Изменить",editProfile,"btn primary"),btn("Настройки",settings),btn("Выйти",tryDo(async()=>{await signOut(auth);history.replaceState(null,"",location.pathname)})));
+  if(own)actions.append(btn("Изменить",editProfile,"btn primary"),btn("Инвентарь",inventory,"btn gold"),btn("Настройки",settings),btn("Выйти",tryDo(async()=>{await signOut(auth);history.replaceState(null,"",location.pathname)})));
   else actions.append(
     btn(following?"Отписаться":"Подписаться",tryDo(async()=>{if(following)await deleteDoc(doc(db,"follows",me.uid+"_"+uid));else{await setDoc(doc(db,"follows",me.uid+"_"+uid),{from:me.uid,to:uid});notify(uid,"follow")}}),following?"btn":"btn primary"),
     btn("Написать",()=>go("chat/"+uid)));
@@ -743,7 +777,7 @@ function newYear(){
   const now=new Date(),mon=now.getMonth(),day=now.getDate(),before=mon===11&&day>=25,after=mon===0&&day<=7;
   const n=$("ny");document.body.classList.toggle("holiday",before||after);n.hidden=!(before||after)||n.dataset.off==="1";if(n.hidden)return;
   const left=Math.floor((new Date(now.getFullYear()+1,0,1)-now)/1000),two=v=>String(v).padStart(2,"0");
-  n.textContent=after?"С Новым годом!":"До Нового года: "+(left>=86400?Math.floor(left/86400)+" д ":"")+two(Math.floor(left/3600)%24)+":"+two(Math.floor(left/60)%60)+":"+two(left%60);
+  n.textContent=after?"С Новым 2027 годом!":"До Нового года: "+(left>=86400?Math.floor(left/86400)+" д ":"")+two(Math.floor(left/3600)%24)+":"+two(Math.floor(left/60)%60)+":"+two(left%60);
 }
 window.addEventListener("keydown",e=>{if(e.key==="Escape"&&peer&&!$("dlg").open&&$("viewer").hidden&&$("call")?.hidden!==false)go("chats")});
 new MutationObserver(()=>document.body.classList.toggle("signed",!$("app").hidden)).observe($("app"),{attributes:true,attributeFilter:["hidden"]});
@@ -1812,6 +1846,70 @@ async function wipePosts(uid){
   const s=await new Promise((ok,no)=>{const stop=onSnapshot(query(collection(db,"posts"),where("uid","==",uid)),x=>{setTimeout(()=>stop());ok(x)},no)});
   for(const d of s.docs)await dropPost(d.id,d.data());return s.docs.length;
 }
+
+/* ---------- инвентарь рамок ---------- */
+const FRAMES={
+  ny:["Новый год 2026–2027","Эксклюзивная","Получена на Новый год 2026–2027: за вход в skamR 31 декабря. Больше эту рамку получить нельзя.","Зайти в skamR 31 декабря 2026"],
+  snow:["Иней","Обычная","Ледяные снежинки. Доступна всем.","Доступна всем"],
+  neon:["Неон","Обычная","Два светящихся кольца. Доступна всем.","Доступна всем"],
+  banana:["Банановый круг","Обычная","Фирменные фиолетовые бананы skamR. Доступна всем.","Доступна всем"],
+  star:["Звёздная","Редкая","Даётся тем, у кого 3 подписчика или больше.","Набрать 3 подписчиков"],
+  crown:["Золотая корона","Легендарная","Только для аккаунтов с галочкой.","Получить галочку"]
+};
+function ownsFrame(uid,f){
+  if(f==="ny")return hasFrame(uid);
+  if(f==="star")return follows.filter(x=>x.to===uid).length>=3;
+  if(f==="crown")return badges.has(uid);
+  return Object.hasOwn(FRAMES,f);
+}
+function wornFrame(uid){const f=people.get(uid)?.frame;if(f===undefined)return hasFrame(uid)?"ny":"";return ownsFrame(uid,f)?f:""}
+function drawFrames(){
+  const at=(r,deg)=>{const a=deg*Math.PI/180;return[+(50+r*Math.cos(a)).toFixed(1),+(50+r*Math.sin(a)).toFixed(1)]};
+  const svg=body=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${body}</svg>`)}")`;
+  const ring=(r,color,w,extra="")=>`<circle cx="50" cy="50" r="${r}" fill="none" stroke="${color}" stroke-width="${w}" ${extra}/>`;
+  const around=(n,r,fn,shift=0)=>Array.from({length:n},(_,i)=>{const deg=i*360/n-90+shift;return fn(...at(r,deg),deg,i)}).join("");
+  const star=(x,y,R,color)=>`<path d="M${Array.from({length:10},(_,i)=>{const a=i*Math.PI/5-Math.PI/2,r=i%2?R*.45:R;return(x+r*Math.cos(a)).toFixed(1)+" "+(y+r*Math.sin(a)).toFixed(1)}).join("L")}z" fill="${color}"/>`;
+  const flake=(x,y,R)=>[0,60,120].map(d=>`<path d="M${x-R} ${y}h${2*R}" stroke="#eaf8ff" stroke-width="1.1" stroke-linecap="round" transform="rotate(${d} ${x} ${y})"/>`).join("");
+  const banana=(x,y,deg)=>`<path d="M-7.5 -3Q0 11 7.5 -3Q0 3 -7.5 -3z" fill="#b94dff" stroke="#f0c8ff" stroke-width=".7" transform="translate(${x} ${y}) rotate(${deg+90})"/>`;
+  const art={
+    snow:[ring(37,"#9fdcff",2.5)+ring(41,"#ffffff",.6,'stroke-dasharray="1 3"'),around(10,42,(x,y,d,i)=>flake(x,y,i%2?3.2:5.2))],
+    neon:[ring(37.5,"#ff3df0",5,'opacity=".3"')+ring(37.5,"#ffb8fa",1.8)+ring(44,"#35f0ff",4,'opacity=".25" stroke-dasharray="52 17"')+ring(44,"#bdfbff",1.4,'stroke-dasharray="52 17"'),around(4,44,(x,y)=>`<circle cx="${x}" cy="${y}" r="2.4" fill="#fff"/>`,45)],
+    banana:[ring(37,"#7b22b8",2.5)+around(12,43,(x,y,d)=>banana(x,y,d)),""],
+    star:[ring(37,"#ffd75e",2)+ring(43,"#ffd75e",.6,'opacity=".6"'),around(9,43,(x,y,d,i)=>star(x,y,i%3?3.6:6,i%3?"#fff3c4":"#ffd75e"))],
+    crown:[ring(38,"#f5b921",4.5)+ring(38,"#fff0a8",1.2)+around(24,43,(x,y)=>`<circle cx="${x}" cy="${y}" r="1.3" fill="#ffd75e"/>`),`<path d="M35 17L33 2l9 7 8-10 8 10 9-7-2 15z" fill="#ffc933" stroke="#8a5a00" stroke-width=".8"/><circle cx="50" cy="11" r="2.4" fill="#e5213f"/><circle cx="41" cy="13" r="1.6" fill="#3fd0ff"/><circle cx="59" cy="13" r="1.6" fill="#3fd0ff"/>`]
+  };
+  document.head.append(el("style",{textContent:Object.entries(art).map(([id,[a,b]])=>`.ava.wreath.f-${id}{--wreath:${svg(a)};--bulbs:${svg(b)}}`).join("\n")}));
+}
+drawFrames();
+function wearFrame(uid,f){const a=avatar(uid,"huge");a.classList.remove("wreath",...Object.keys(FRAMES).map(k=>"f-"+k));if(f)a.classList.add("wreath","f-"+f);a.onclick=null;return a}
+$("sheet").onclick=e=>{if(e.target===$("sheet"))closeSheet()};
+function closeSheet(){$("sheet").hidden=true;$("sheet").replaceChildren()}
+function frameSheet(uid){
+  const f=wornFrame(uid),own=uid===me.uid;if(!f&&!own)return;
+  const got=f==="ny"&&people.get(uid)?.nyFrame,[name,rarity,about]=f?FRAMES[f]:["Без рамки","","Выбери рамку в инвентаре."];
+  $("sheet").replaceChildren(el("div",{className:"panel r-"+(f||"none")},
+    el("div",{className:"grip"}),wearFrame(uid,f),el("h3",{},name),rarity&&el("span",{className:"rarity"},rarity),
+    el("div",{className:"text"},about),got&&el("div",{className:"muted"},"Получил(а) "+profile(uid).name+": "+new Date(ms(got)).toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"})),
+    own&&btn("Открыть инвентарь",()=>{closeSheet();inventory()},"btn primary wide"),btn("Закрыть",closeSheet,"btn wide")));
+  $("sheet").hidden=false;
+}
+function inventory(){
+  const worn=wornFrame(me.uid);
+  const wear=f=>tryDo(async()=>{await setDoc(doc(db,"profiles",me.uid),{frame:f},{merge:true});inventory();refresh();toast(f?"Рамка надета":"Рамка снята")});
+  const tile=f=>{
+    const mine=!f||ownsFrame(me.uid,f),on=worn===f,[name,rarity,,how]=f?FRAMES[f]:["Без рамки","","",""];
+    return el("button",{type:"button",className:"slot r-"+(f||"none")+(on?" on":"")+(mine?"":" locked"),onclick:mine?wear(f):()=>toast("Как получить: "+how)},
+      wearFrame(me.uid,f),el("b",{},name),el("span",{className:"muted"},on?"Надета":mine?(rarity||"Надеть"):how));
+  };
+  const all=Object.keys(FRAMES),count=all.filter(f=>ownsFrame(me.uid,f)).length;
+  dialog("Инвентарь",el("div",{className:"muted center"},"Рамок открыто: "+count+" из "+all.length+". Нажми на рамку, чтобы надеть."),el("div",{className:"slots"},...["",...all].map(tile)));
+}
+function snowfall(){
+  const box=el("div",{id:"flakes",ariaHidden:"true"});
+  for(let i=0;i<28;i++){const f=el("i");const size=2+Math.random()*4;f.style.cssText=`left:${Math.random()*100}%;width:${size}px;height:${size}px;animation-duration:${7+Math.random()*9}s;animation-delay:${-Math.random()*16}s;opacity:${.3+Math.random()*.5}`;box.append(f)}
+  document.body.append(box);
+}
+snowfall();
 
 setInterval(()=>{grantFrame();startSeeding();if(!$("call").hidden)reelItems.get(reelNow)?.video.pause()},3000);
 setInterval(announceSeed,60000);
