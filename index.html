@@ -521,6 +521,33 @@ html.light .post.pf-gold{background:linear-gradient(#fbf6ff,#fbf6ff) padding-box
 .money span{flex:1}.money small{display:block;opacity:.6}.money input{width:120px}
 body.quake #view{animation:quake .35s linear infinite}
 @keyframes quake{25%{transform:translate(4px,-2px)}75%{transform:translate(-4px,2px)}}
+
+/* холст ивентов и арена игр */
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:13;pointer-events:none}
+#arena{position:fixed;inset:0;z-index:11;display:grid;place-items:center;padding:16px;background:#07030ce6;overflow-y:auto;animation:fadein .3s}
+#arena[hidden]{display:none}
+#arena .panel-in{display:flex;flex-direction:column;gap:10px;width:min(100%,380px);margin:auto;padding:20px 18px;border-radius:28px;background:#1d1029;border:1px solid #ffffff2a;color:#fff;animation:popin .45s cubic-bezier(.2,.9,.3,1.3)}
+#arena h2{margin:0;text-align:center;font-size:26px}
+#arena .gicon{display:grid;place-items:center;width:76px;height:76px;margin:0 auto;border-radius:50%;background:var(--a2)}
+#arena .gicon .i{width:42px;height:42px}
+.prize-line{text-align:center;font-weight:700}
+.timer{text-align:center;font-size:44px;font-weight:800;line-height:1;color:#ffd75e}.timer:empty{display:none}
+.btn.big{min-height:58px;font-size:18px}
+.bunkers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}
+.bunker{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 4px;border-radius:20px;background:#ffffff12;border:2px solid #ffffff22;color:#fff;font-weight:700;font-size:13px}
+.bunker .i{width:40px;height:40px}
+.bunker.on{border-color:#5dffa0;background:#1f7a4d}
+.bunker.safe{background:#1f7a4d}.bunker.doomed{background:#8a1c1c;border-color:#ff8a6a}
+.redbtn{align-self:center;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#ff7a6a,#c31414 60%,#7a0707);border:8px solid #3a2a2a;color:#fff;font-size:34px;font-weight:900;touch-action:manipulation;user-select:none}
+.redbtn:active{transform:scale(.93)}
+.question{text-align:center;font-size:21px;font-weight:700}
+.wheel{align-self:center;width:130px;height:130px;border-radius:50%;background:conic-gradient(#ff5b91,#ffd23f,#5dffa0,#4de1ff,#9d4edd,#ff5b91);animation:spin 1.1s linear infinite}
+#hostbar{position:fixed;z-index:33;left:50%;transform:translateX(-50%);top:8px;display:flex;align-items:center;gap:10px;width:max-content;max-width:94%;padding:4px 6px 4px 14px;border-radius:24px;background:#8a1c1c;color:#fff;font-size:12px;font-weight:700}
+#hostbar .btn{min-height:32px;padding:4px 12px}
+.tiles.grid4{display:grid;grid-template-columns:repeat(4,1fr)}
+.tiles.grid4 .tile{justify-content:flex-start;font-size:10px}
+.online-box{padding:10px;border-radius:18px;background:#1f7a4d55;text-align:center}
+.online-box .crowd{margin-top:6px;max-height:70px;overflow-y:auto}
 </style>
 </head>
 <body>
@@ -659,6 +686,7 @@ $("reset").onclick=async()=>{const email=$("email").value.trim();if(!email){$("a
 /* ---------- live data ---------- */
 function watch(q,set){subs.push(onSnapshot(q,s=>{set(s.docs.map(data));refresh()},fail))}
 function stopAll(){
+  if(hosting)hosting.stop=true;game=null;gameKey="";closeArena();
   show=gift=null;stopShow();$("giftpop")?.remove();
   gateSubs.forEach(f=>f());gateSubs=[];serverMode="open";$("fx").replaceChildren();
   endCall();prefs={};heard=new Map();blocks=new Set();maintenance=false;$("works").hidden=true;
@@ -2282,7 +2310,7 @@ function elimination(){
 }
 
 /* ---------- ивенты от админа ---------- */
-const EVENTS={ufo:"Нашествие тарелок",boom:"Всё взрывается",storm:"Снежная буря",disco:"Дискотека"};
+const EVENTS={nuke:["Ядерный удар","boom",12],war:["Ядерная война","warn",45],meteor:["Метеоритный дождь","sparkle",45],fireworks:["Салют","party",45],ufo:["Тарелки","eye",60],storm:["Снежная буря","flake",45],matrix:["Матрица","list",40],disco:["Дискотека","sound",60]};
 let show=null,gift=null,eventTimers=[];
 const svgUrl=(box,body)=>"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${body}</svg>`);
 const SAUCER=svgUrl("0 0 120 76",`<defs><linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7ff"/><stop offset=".5" stop-color="#9aa6c4"/><stop offset="1" stop-color="#3c4566"/></linearGradient><radialGradient id="d" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#eaffff"/><stop offset="1" stop-color="#2aa8d8" stop-opacity=".85"/></radialGradient></defs><path d="M36 38C36 6 84 6 84 38z" fill="url(#d)" stroke="#c9f4ff" stroke-width="1.5"/><ellipse cx="60" cy="29" rx="9" ry="11" fill="#7be07b"/><ellipse cx="56" cy="28" rx="2.6" ry="4" fill="#10221a" transform="rotate(-20 56 28)"/><ellipse cx="64" cy="28" rx="2.6" ry="4" fill="#10221a" transform="rotate(20 64 28)"/><ellipse cx="60" cy="46" rx="58" ry="17" fill="url(#h)"/><ellipse cx="60" cy="40" rx="34" ry="8" fill="#e8ecfa"/><ellipse cx="60" cy="57" rx="24" ry="6" fill="#2b3150"/>`+[[14,47,0],[35,54,.2],[60,57,.4],[85,54,.6],[106,47,.8]].map(([x,y,d])=>`<circle cx="${x}" cy="${y}" r="4" fill="#ffd23f"><animate attributeName="fill" values="#ffd23f;#ff4d9d;#4de1ff;#ffd23f" dur="1.2s" begin="${d}s" repeatCount="indefinite"/></circle>`).join(""));
@@ -2322,18 +2350,23 @@ function giftPop(from,text,n){
   if(!look.calm)for(let i=0;i<18;i++){const f=el("span",{className:"confetti",style:`left:${Math.random()*100}%;animation-duration:${2.4+Math.random()*2.4}s;animation-delay:${Math.random()*1.6}s`});f.append(icon("flake"));box.append(f)}
   box.append(card);box.onclick=e=>{if(e.target===box)box.remove()};document.body.append(box);
 }
-function stopShow(){eventTimers.forEach(clearTimeout);eventTimers=[];$("event").replaceChildren();document.body.classList.remove("quake")}
+function stopShow(){eventTimers.forEach(clearTimeout);eventTimers=[];$("event").replaceChildren();clearSky();document.body.classList.remove("quake")}
 function playShow(){
   stopShow();
   const left=show?show.until*1000-Date.now():0;if(!me||left<=0||!EVENTS[show.type])return;
-  const box=$("event"),span=Math.min(left,120000),label=el("div",{className:"label"},icon(show.type==="storm"?"flake":show.type==="boom"?"boom":"sparkle"),el("span",{},EVENTS[show.type]+(gift&&gift.tap&&gift.id===show.id?": лови тарелки!":"")));
+  const box=$("event"),span=Math.min(left,120000),label=el("div",{className:"label"},icon(EVENTS[show.type][1]),el("span",{},EVENTS[show.type][0]+(gift&&gift.tap&&gift.id===show.id?": лови тарелки!":"")));
   box.append(label);box.animate([{opacity:0},{opacity:1}],{duration:600});
   eventTimers.push(setTimeout(()=>label.remove(),5000),setTimeout(()=>{box.animate([{opacity:1},{opacity:0}],{duration:800,fill:"forwards"}).onfinish=function(){this.cancel();stopShow()}},span));
   if(look.calm)return;
   const every=(t,fn)=>{const run=()=>{fn();eventTimers.push(setTimeout(run,t))};run()};
+  const secs=span/1000;
   if(show.type==="ufo")for(let i=0;i<4;i++)saucer(i,i*900);
-  if(show.type==="boom"){document.body.classList.add("quake");eventTimers.push(setTimeout(()=>document.body.classList.remove("quake"),5000));every(420,bang)}
-  if(show.type==="storm")for(let i=0;i<40;i++){const size=8+Math.random()*18,f=el("span",{className:"flake",style:`left:${Math.random()*115-15}%;font-size:${size}px;opacity:${.35+size/40};animation-duration:${6-size/6+Math.random()}s;animation-delay:${-Math.random()*5}s`});f.append(icon("flake"));box.append(f)}
+  if(show.type==="nuke")nuke(innerWidth/2,innerHeight*.8,Math.min(1.25,innerWidth/340));
+  if(show.type==="war"){let n=0;every(1700,()=>{const big=n++%4===0;nuke(big?innerWidth/2:rnd(60,innerWidth-60),big?innerHeight*.82:rnd(innerHeight*.45,innerHeight*.88),big?1:rnd(.35,.6))})}
+  if(show.type==="meteor")every(420,meteor);
+  if(show.type==="fireworks")every(520,firework);
+  if(show.type==="storm")blizzard(secs);
+  if(show.type==="matrix")matrix(secs);
   if(show.type==="disco")["#ff2d95","#2dd4ff","#ffe02d"].forEach((c,i)=>box.append(el("i",{className:"spot",style:`left:${i*25-20}%;top:${i*30-20}%;background:radial-gradient(circle,${c},transparent 65%);animation-delay:${-i*2}s`})));
 }
 async function takeGift(tapped){
@@ -2344,27 +2377,264 @@ async function takeGift(tapped){
 }
 function startEvents(){
   subs.push(onSnapshot(doc(db,"config","event"),s=>{const next=s.exists()?s.data():null,same=next&&show&&next.id===show.id;show=next;if(!same)playShow()},()=>{}));
+  subs.push(onSnapshot(doc(db,"config","game"),s=>gameNews(s.exists()?s.data():null),()=>{}));
   subs.push(onSnapshot(doc(db,"config","gift"),s=>{gift=s.exists()?s.data():null;takeGift(false)},()=>{}));
 }
+/* ---------- графика ивентов: один холст, эффекты живут в списке ---------- */
+let sky=null,skyCtx=null,effects=[],skyFrame=0;
+const puffs={};
+function puff(name){
+  if(puffs[name])return puffs[name];
+  const c=el("canvas",{width:64,height:64}),x=c.getContext("2d"),g=x.createRadialGradient(32,32,0,32,32,32);
+  const stops={hot:["#ffffffff","#ffe27aee","#ff8a1f00"],fire:["#ffd23fff","#ff5a1fcc","#c81e0000"],smoke:["#6b5a55ee","#3b3233bb","#2a242600"],dust:["#b08a66cc","#7a5a4488","#5a403000"],snow:["#ffffffff","#dff1ffcc","#dff1ff00"]}[name];
+  g.addColorStop(0,stops[0]);g.addColorStop(.55,stops[1]);g.addColorStop(1,stops[2]);x.fillStyle=g;x.fillRect(0,0,64,64);
+  return puffs[name]=c;
+}
+function blob(x,name,cx,cy,r,a){if(a<=0||r<=0)return;x.globalAlpha=Math.min(1,a);x.drawImage(puff(name),cx-r,cy-r,r*2,r*2)}
+function addEffect(fn){
+  if(look.calm||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  if(!sky){sky=el("canvas",{id:"sky",ariaHidden:"true"});skyCtx=sky.getContext("2d");document.body.append(sky)}
+  const k=Math.min(devicePixelRatio||1,1.5),w=Math.round(innerWidth*k),h=Math.round(innerHeight*k);
+  if(sky.width!==w||sky.height!==h){sky.width=w;sky.height=h}
+  skyCtx.setTransform(k,0,0,k,0,0);
+  const born=performance.now();effects.push((x,now)=>fn(x,Math.max(0,(now-born)/1000)));
+  if(!skyFrame)skyFrame=requestAnimationFrame(drawSky);
+}
+function drawSky(now){
+  const x=skyCtx;x.globalCompositeOperation="source-over";x.globalAlpha=1;x.clearRect(0,0,innerWidth,innerHeight);
+  effects=effects.filter(e=>{x.save();const keep=e(x,now);x.restore();return keep});
+  skyFrame=effects.length?requestAnimationFrame(drawSky):0;
+  if(!skyFrame){sky.remove();sky=null}
+}
+function clearSky(){effects=[];cancelAnimationFrame(skyFrame);skyFrame=0;sky?.remove();sky=null}
+const rnd=(a,b)=>a+Math.random()*(b-a),ease=t=>1-Math.pow(1-Math.min(1,Math.max(0,t)),3);
+function quake(ms_){document.body.classList.add("quake");clearTimeout(quake.t);quake.t=setTimeout(()=>document.body.classList.remove("quake"),ms_)}
+
+/* ядерный взрыв: ракета, вспышка, огненный шар, ударная волна, гриб, пепел */
+function nuke(cx=innerWidth/2,ground=innerHeight*.8,s=1){
+  const seeds=Array.from({length:34},()=>({a:Math.random()*6.283,r:rnd(.35,1),z:rnd(.7,1.25),d:Math.random()}));
+  const embers=Array.from({length:Math.round(50*s)+10},()=>({vx:rnd(-160,160)*s,vy:rnd(-340,-60)*s,r:rnd(1,2.6),c:Math.random()<.5?"#ffb03a":"#ff6a2b",t:rnd(0,.5)}));
+  const HIT=.75;let shook=false;
+  addEffect((x,t)=>{
+    if(t<HIT){
+      const p=t/HIT,px=cx+(1-p)*140*s,py=-40+(ground+40)*p*p;
+      const g=x.createLinearGradient(px+50*s,py-200*s,px,py);g.addColorStop(0,"#ffffff00");g.addColorStop(1,"#ffd9a0");
+      x.strokeStyle=g;x.lineWidth=5*s+1;x.lineCap="round";x.beginPath();x.moveTo(px+36*s,py-150*s);x.lineTo(px,py);x.stroke();blob(x,"hot",px,py,16*s+4,1);return true;
+    }
+    const e=t-HIT;
+    if(!shook){shook=true;if(s>.5)quake(1300);navigator.vibrate?.(s>.5?[120,60,220]:60)}
+    const fade=e<4?1:1-(e-4)/1.8;if(fade<=0)return false;
+    // ударная волна по земле и по воздуху
+    if(e<1.4){const R=e*620*s,a=1-e/1.4;x.globalAlpha=a*.9;x.strokeStyle="#ffe9c4";x.lineWidth=10*s*a+1;x.beginPath();x.ellipse(cx,ground,R,R*.24,0,0,6.283);x.stroke();x.globalAlpha=a*.35;x.beginPath();x.arc(cx,ground-60*s,R*.8,0,6.283);x.stroke()}
+    const rise=ease(e/3.2),capY=ground-40*s-250*s*rise,R=34*s+78*s*rise,cool=Math.min(1,Math.max(0,(e-.7)/2.2));
+    // пыль у земли: неровные клубы
+    for(let i=0;i<22;i++){const p=seeds[i],side=i%2?1:-1,d=(i>>1)/11;blob(x,"dust",cx+side*(d*150+p.d*22)*s*ease(e/1.6),ground-(4+p.r*22*(1-d))*s,(34-d*18)*s*p.z*(1+ease(e/2)),.6*fade)}
+    // ножка гриба
+    for(let i=0;i<30;i++){const f=i/29,p=seeds[i],yy=ground-(ground-capY)*f,w=((20-9*Math.sin(f*3.14))*s+10*s*Math.pow(1-f,3))*(.85+p.z*.18),jit=Math.sin(i*1.7+e*4+p.d*3)*3*s;blob(x,"smoke",cx+jit,yy,w*2,fade*cool*.8);blob(x,"fire",cx+jit,yy,w*1.6,fade*(1-cool))}
+    // шляпка: клубы крутятся наружу
+    for(const p of seeds){const a=p.a+Math.sin(e*1.6+p.d*6)*.25,roll=Math.sin(e*3+p.d*6.283)*6*s,px=cx+Math.cos(a)*R*p.r*1.15,py=capY+Math.sin(a)*R*p.r*.55+roll,r=(30+p.d*16)*s*p.z*(.6+.6*rise);
+      blob(x,"smoke",px,py,r*1.15,fade*cool*.95);blob(x,"fire",px,py+r*.18,r*(1-cool*.45),fade*(1-cool*.8))}
+    if(e<2.2){x.globalCompositeOperation="lighter";blob(x,"hot",cx,capY+R*.25,R*(1.5-e*.4),1-e/2.2);blob(x,"hot",cx,ground,150*s*ease(e/.3),1-e/.9);x.globalCompositeOperation="source-over"}
+    // пепел и искры
+    for(const m of embers){const k=e-m.t;if(k<0||k>2.6)continue;x.globalAlpha=(1-k/2.6)*fade;x.fillStyle=m.c;x.beginPath();x.arc(cx+m.vx*k,ground+m.vy*k+130*s*k*k,m.r,0,6.283);x.fill()}
+    // вспышка (одна, быстро гаснет)
+    if(e<.55&&s>.5){x.globalAlpha=(1-e/.55)*.92;x.fillStyle="#fff6df";x.fillRect(0,0,innerWidth,innerHeight)}
+    return true;
+  });
+}
+function meteor(){
+  const W=innerWidth,H=innerHeight,x1=rnd(0,W),y1=rnd(H*.35,H*.85),x0=x1+rnd(140,320),y0=-60,fly=rnd(.8,1.2),bits=Array.from({length:16},()=>({vx:rnd(-190,190),vy:rnd(-260,40)}));
+  addEffect((x,t)=>{
+    if(t<fly){const p=t/fly;x.globalCompositeOperation="lighter";for(let i=9;i>=0;i--){const q=Math.max(0,p-i*.028);blob(x,i<2?"hot":"fire",x0+(x1-x0)*q,y0+(y1-y0)*q,16-i*1.2,1-i*.095)}return true}
+    const e=t-fly;if(e>.9)return false;
+    x.globalCompositeOperation="lighter";blob(x,"hot",x1,y1,60*ease(e/.15),1-e/.5);
+    x.strokeStyle="#ffd9a0";x.globalAlpha=Math.max(0,1-e/.6);x.lineWidth=3;x.beginPath();x.ellipse(x1,y1,e*170,e*60,0,0,6.283);x.stroke();
+    x.fillStyle="#ffb03a";x.globalAlpha=1-e/.9;for(const b of bits){x.beginPath();x.arc(x1+b.vx*e,y1+b.vy*e+220*e*e,2.5,0,6.283);x.fill()}
+    return true;
+  });
+}
+function firework(){
+  const W=innerWidth,H=innerHeight,px=rnd(W*.15,W*.85),py=rnd(H*.14,H*.5),hue=rnd(0,360),up=.8;
+  const sparks=Array.from({length:70},(_,i)=>{const a=i/70*6.283,v=i%3?rnd(110,170):rnd(40,90);return{vx:Math.cos(a)*v,vy:Math.sin(a)*v,h:hue+(i%3?0:60)}});
+  addEffect((x,t)=>{
+    x.globalCompositeOperation="lighter";
+    if(t<up){const y=H-(H-py)*ease(t/up);blob(x,"hot",px,y,8,1);blob(x,"fire",px,y+14,6,.7);return true}
+    const e=t-up;if(e>1.8)return false;
+    blob(x,"hot",px,py,70,1-e/.25);
+    const k=1-Math.exp(-2.6*e);x.lineCap="round";x.lineWidth=2.4;
+    for(const s of sparks){const ax=px+s.vx*k,ay=py+s.vy*k+55*e*e;x.globalAlpha=Math.max(0,1-e/1.8);x.strokeStyle=`hsl(${s.h} 100% 68%)`;x.beginPath();x.moveTo(ax-s.vx*.06*Math.exp(-2*e),ay-s.vy*.06*Math.exp(-2*e)-2);x.lineTo(ax,ay);x.stroke()}
+    return true;
+  });
+}
+function matrix(seconds){
+  const step=16,cols=Array.from({length:Math.ceil(innerWidth/step)},()=>({y:rnd(-innerHeight,0),v:rnd(140,340)})),chars="01SKAMRБАНАНЖЯ<>#$%&";
+  addEffect((x,t)=>{
+    if(t>seconds)return false;
+    x.globalAlpha=Math.min(1,t*2,(seconds-t)/1.5)*.55;x.fillStyle="#020a04";x.fillRect(0,0,innerWidth,innerHeight);x.font="bold 15px monospace";
+    const a=Math.min(1,(seconds-t)/1.5);
+    cols.forEach((c,i)=>{const head=((c.y+c.v*t)%(innerHeight+260));for(let n=0;n<13;n++){x.globalAlpha=a*(1-n/13);x.fillStyle=n?"#27d65b":"#d9ffe4";x.fillText(chars[(i*7+n*3+(t*8|0))%chars.length],i*step,head-n*step)}});
+    return true;
+  });
+}
+function blizzard(seconds){
+  const W=innerWidth,H=innerHeight,flakes=Array.from({length:150},()=>({x:rnd(-W,W),y:rnd(-H,H),r:rnd(1.5,6),v:rnd(60,190)}));
+  addEffect((x,t)=>{
+    if(t>seconds)return false;const a=Math.min(1,t,(seconds-t)/1.5);
+    for(const f of flakes){const y=(f.y+f.v*t+H*4)%(H+40)-20,px=((f.x+f.v*.8*t+Math.sin(t*2+f.r)*20)%(W+60)+W+60)%(W+60)-30;blob(x,"snow",px,y,f.r,a*(.4+f.r/10))}
+    return true;
+  });
+}
+
+/* ---------- игры с теми, кто сейчас в сети: ведущий — админ ---------- */
+const PARTY={
+  bunker:["Бункер","shield","Летит ядерная ракета. Каждый раунд прячься в один из трёх бункеров: по одному прилетит удар. Кто выживет 5 раундов, забирает приз."],
+  tap:["Тап-битва","boom","12 секунд жми по ядерной кнопке. Кто нажал больше всех, тот победил. Второе место получает половину."],
+  quiz:["Кто быстрее","sparkle","Появится вопрос. Кто первым напишет правильный ответ, забирает приз."],
+  wheel:["Колесо удачи","gift","Жми «Участвую». Колесо выберет одного счастливчика."]
+};
+let game=null,gameKey="",gameEnds=0,myPick=0,myTaps=0,gameTimers=[],gameTick=0;
+const arena=()=>$("arena")||document.body.appendChild(el("div",{id:"arena",hidden:true}));
+const joinedId=()=>store.get("skamR_joined"),hiddenId=()=>store.get("skamR_hidden");
+function move(data){return setDoc(doc(db,"games",game.id,"moves",me.uid),{at:serverTimestamp(),round:game.round||0,...data}).catch(()=>toast("Ход не принят: проверь правила Firebase"))}
+function closeArena(){gameTimers.forEach(clearTimeout);gameTimers=[];clearInterval(gameTick);arena().hidden=true;arena().replaceChildren()}
+function gameNews(next){
+  game=next;
+  if(!game||game.phase==="off"||!PARTY[game.type]||(ms(game.at)&&Date.now()-ms(game.at)>600000)){gameKey="";closeArena();return}
+  const key=[game.id,game.phase,game.round||0].join("|");if(key===gameKey)return;
+  gameKey=key;gameEnds=Date.now()+(game.secs||0)*1000;myPick=0;myTaps=0;paintGame();
+}
+function paintGame(){
+  const g=game;if(!g||!me)return;
+  closeArena();
+  const inGame=joinedId()===g.id,alive=inGame&&(!g.alive||g.alive.includes(me.uid));
+  if(hiddenId()===g.id||(g.phase!=="join"&&!inGame))return;
+  const[title,pic,about]=PARTY[g.type],box=arena(),timer=el("div",{className:"timer"}),name=u=>profile(u).name;
+  const leave=(text="Свернуть")=>btn(text,()=>{store.set("skamR_hidden",g.id);closeArena()},"btn wide");
+  const people_=(list,cls)=>el("div",{className:"crowd"},...list.map(u=>el("span",{className:(u===me.uid?"me ":"")+(cls||"")},name(u))));
+  const card=el("div",{className:"panel-in"},el("div",{className:"gicon"},icon(pic)),el("h2",{},title),el("div",{className:"prize-line"},"Приз: ",flakeText(g.prize)),timer);
+  box.append(card);box.hidden=false;
+  if(g.phase==="join"){
+    card.append(el("div",{className:"muted center"},about));
+    if(inGame)card.append(el("b",{className:"center"},"Ты в игре. Ждём остальных…"),leave());
+    else card.append(btn("Участвую!",tryDo(async()=>{store.set("skamR_joined",g.id);await move({});paintGame()}),"btn primary wide big"),leave("Не сейчас"));
+  }else if(g.phase==="play"&&g.type==="bunker"){
+    card.append(el("b",{className:"center"},"Раунд "+g.round+" из 5"),el("div",{className:"muted center"},alive?"Выбери бункер. Не выберешь — накроет взрывом.":"Тебя накрыло. Наблюдай, кто выживет."));
+    const row=el("div",{className:"bunkers"},...[1,2,3].map(n=>{const b=btn("",tryDo(async()=>{myPick=n;[...row.children].forEach((c,i)=>c.classList.toggle("on",i===n-1));await move({pick:n})}),"bunker");b.append(icon("shield"),el("span",{},"Бункер "+n));b.disabled=!alive;return b}));
+    card.append(row,el("div",{className:"muted center"},"Выживших: "+g.alive.length),people_(g.alive),leave());
+  }else if(g.phase==="reveal"&&g.type==="bunker"){
+    const row=el("div",{className:"bunkers"},...[1,2,3].map(n=>{const b=el("div",{className:"bunker"+(g.doomed.includes(n)?" doomed":" safe")},icon(g.doomed.includes(n)?"boom":"shield"),el("span",{},g.doomed.includes(n)?"Взорван":"Уцелел"));return b}));
+    card.append(el("b",{className:"center"},alive?"Ты выжил!":"Тебя накрыло"),row,el("div",{className:"muted center"},"Выжили: "+g.alive.length),people_(g.alive),g.out?.length?people_(g.out,"out"):"",leave());
+    gameTimers.push(setTimeout(()=>{[...row.children].forEach((c,i)=>{if(g.doomed.includes(i+1)&&c.isConnected){const r=c.getBoundingClientRect();nuke(r.left+r.width/2,r.bottom,.45)}})},250));
+  }else if(g.phase==="play"&&g.type==="tap"){
+    const count=el("div",{className:"prize"},"0");let sent=0;
+    const send=()=>{if(myTaps!==sent){sent=myTaps;move({taps:myTaps})}};
+    const red=el("button",{type:"button",className:"redbtn",ariaLabel:"Жми"},"ЖМИ!");
+    red.onpointerdown=e=>{e.preventDefault();if(Date.now()>=gameEnds)return;myTaps++;count.textContent=myTaps};
+    card.append(count,red,leave());
+    for(let t=2500;t<g.secs*1000-600;t+=2500)gameTimers.push(setTimeout(send,t));
+    gameTimers.push(setTimeout(()=>{red.disabled=true;send()},g.secs*1000-300));
+  }else if(g.phase==="play"&&g.type==="quiz"){
+    const input=el("input",{placeholder:"Твой ответ",maxLength:100,autocomplete:"off"});
+    const form=el("form",{},input,el("button",{className:"btn primary wide"},"Ответить"));
+    form.onsubmit=tryDo(async e=>{e.preventDefault();const v=input.value.trim();if(!v)return;await move({text:v});toast("Ответ отправлен")});
+    card.append(el("div",{className:"question"},g.question),form,leave());
+  }else if(g.phase==="play"&&g.type==="wheel"){
+    const slot=el("div",{className:"prize"},"…");card.append(el("div",{className:"wheel"}),slot,people_(g.alive),leave());
+    let i=0;const spinName=()=>{slot.textContent=name(g.alive[i++%g.alive.length]);if(Date.now()<gameEnds)gameTimers.push(setTimeout(spinName,80+i*6))};spinName();
+  }else if(g.phase==="end"){
+    const won=g.winners||[];
+    card.append(el("b",{className:"center"},won.length?(won.includes(me.uid)?"ТЫ ПОБЕДИЛ!":"Победители:"):(g.note||"Никто не победил")),people_(won),
+      g.note&&won.length?el("div",{className:"muted center"},g.note):"",btn("Закрыть",()=>{store.set("skamR_hidden",g.id);closeArena()},"btn primary wide"));
+    if(won.length)for(let i=0;i<7;i++)gameTimers.push(setTimeout(firework,i*450));
+  }
+  if(g.secs){const tick=()=>{const left=Math.max(0,Math.ceil((gameEnds-Date.now())/1000));timer.textContent=left?left:""};tick();gameTick=setInterval(tick,250)}
+}
+
+/* ведущий: работает в браузере админа, пока открыта страница */
+let hosting=null;
+async function hostGame(type,prize,question="",answer=""){
+  if(hosting){toast("Игра уже идёт");return}
+  const id=Date.now().toString(36),run=hosting={id,stop:false,moves:new Map()};
+  const bar=el("div",{id:"hostbar"},el("span",{},"Ты ведущий: "+PARTY[type][0]),btn("Стоп",()=>{run.stop=true},"btn"));document.body.append(bar);
+  const ref=doc(db,"config","game"),base={id,type,prize};
+  const set=(d)=>setDoc(ref,{...base,...d,at:serverTimestamp()});
+  const wait=async secs=>{const end=Date.now()+secs*1000;while(Date.now()<end){if(run.stop)throw"stop";await new Promise(ok=>setTimeout(ok,200))}};
+  const got=round=>[...run.moves].filter(([,m])=>m.round===round);
+  const pay=async(uid,n)=>{if(n>0)await setDoc(doc(db,"wallets",uid),{balance:increment(n)},{merge:true})};
+  let unsub=null;
+  try{
+    await set({phase:"join",secs:15});
+    unsub=onSnapshot(collection(db,"games",id,"moves"),s=>s.docs.forEach(d=>run.moves.set(d.id,d.data())),fail);
+    await wait(16.5);
+    const players=got(0).map(([u])=>u);
+    if(!players.length){await set({phase:"end",winners:[],note:"Никто не присоединился"});return}
+    let winners=[],note="";
+    if(type==="bunker"){
+      let alive=players;
+      for(let round=1;round<=5;round++){
+        await set({phase:"play",round,secs:10,alive});await wait(11.5);
+        const picks=new Map(got(round).map(([u,m])=>[u,m.pick]));
+        const doomed=[1+(Math.random()*3|0)];
+        const out=alive.filter(u=>![1,2,3].includes(picks.get(u))||doomed.includes(picks.get(u)));
+        alive=alive.filter(u=>!out.includes(u));
+        await set({phase:"reveal",round,secs:7,alive,doomed,out});await wait(7);
+        if(!alive.length||(alive.length===1&&players.length>1))break;
+      }
+      winners=alive;if(!winners.length)note="Ядерная зима: никто не выжил";
+      for(const u of winners)await pay(u,prize);
+    }else if(type==="tap"){
+      await set({phase:"play",round:1,secs:12,alive:players});await wait(14.5);
+      const top=got(1).map(([u,m])=>[u,Math.min(240,Math.max(0,Math.trunc(m.taps)||0))]).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]);
+      winners=top.slice(0,2).map(([u])=>u);note=top.slice(0,3).map(([u,n],i)=>(i+1)+". "+profile(u).name+" — "+n).join(", ")||"Никто не нажал";
+      for(let i=0;i<winners.length;i++)await pay(winners[i],i?Math.floor(prize/2):prize);
+    }else if(type==="quiz"){
+      const norm=t=>String(t||"").trim().toLowerCase().replace(/ё/g,"е");
+      await set({phase:"play",round:1,secs:30,question,alive:players});
+      const right=()=>got(1).filter(([,m])=>norm(m.text)===norm(answer)).sort((a,b)=>ms(a[1].at)-ms(b[1].at))[0];
+      const end=Date.now()+31500;while(Date.now()<end&&!right())await wait(.3);
+      await wait(.7);
+      const first=right();winners=first?[first[0]]:[];note="Правильный ответ: "+answer;
+      if(first)await pay(first[0],prize);
+    }else{
+      await set({phase:"play",round:1,secs:7,alive:players});await wait(7.5);
+      winners=[players[Math.random()*players.length|0]];await pay(winners[0],prize);
+    }
+    await set({phase:"end",winners,note});
+  }catch(e){
+    if(e!=="stop")fail(e);
+    await set({phase:"off"}).catch(()=>{});
+  }finally{unsub?.();bar.remove();hosting=null}
+}
+const onlineNow=()=>[...people.keys()].filter(u=>u===me.uid||isOnline(u));
 function abusePanel(){
-  const amount=el("input",{type:"number",min:1,max:9999,value:100,inputMode:"numeric",ariaLabel:"Сколько снежинок"});
+  const number=(label,value)=>el("input",{type:"number",min:1,max:9999,value,inputMode:"numeric",ariaLabel:label});
+  const amount=number("Сколько снежинок",100),prize=number("Приз за игру",300);
   const from=el("input",{value:"Дед Мороз",maxLength:30,ariaLabel:"От кого"}),message=el("input",{value:"подарил всем снежинки",maxLength:100,ariaLabel:"Сообщение"});
-  const count=()=>{const n=Math.trunc(Number(amount.value));if(!(n>0&&n<=9999)){toast("От 1 до 9999 снежинок");return 0}return n};
+  const question=el("input",{placeholder:"Вопрос (пусто — пример по математике)",maxLength:150,ariaLabel:"Вопрос"}),answer=el("input",{placeholder:"Правильный ответ",maxLength:100,ariaLabel:"Ответ"});
+  const count=input=>{const n=Math.trunc(Number(input.value));if(!(n>0&&n<=9999)){toast("От 1 до 9999 снежинок");return 0}return n};
   const newId=()=>Date.now().toString(36);
-  const run=(type,seconds,withGift)=>tryDo(async()=>{
-    const n=withGift?count():0;if(withGift&&!n)return;
+  const tile=(pic,name,fn)=>{const b=btn("",tryDo(fn),"tile");b.append(icon(pic),el("span",{},name));return b};
+  const start=type=>async()=>{
+    const n=count(prize);if(!n)return;let q=question.value.trim(),a=answer.value.trim();
+    if(type==="quiz"){if(!q){const x=rnd(12,39)|0,y=rnd(6,19)|0;q="Сколько будет "+x+" × "+y+"?";a=String(x*y)}if(!a){toast("Напиши правильный ответ");return}}
+    $("dlg").close();hostGame(type,n,q,a);
+  };
+  const run=(type,seconds,withGift)=>async()=>{
+    const n=withGift?count(amount):0;if(withGift&&!n)return;
     const id=newId(),until=Math.floor(Date.now()/1000)+seconds;
     if(withGift)await setDoc(doc(db,"config","gift"),{id,amount:n,until,tap:true});
     await setDoc(doc(db,"config","event"),{type,id,until});$("dlg").close();toast("Ивент запущен для всех");
-  });
+  };
+  const online=onlineNow();
   dialog("Админ-абьюз",
-    el("div",{className:"muted"},"Снежинок за раздачу (до 9999):"),amount,
-    el("div",{className:"muted"},"От кого подарок:"),from,el("div",{className:"muted"},"Что написать:"),message,
-    btn("Раздать всем снежинки",tryDo(async()=>{const n=count();if(!n||!confirm("Раздать всем по "+n+" снежинок?"))return;await setDoc(doc(db,"config","gift"),{id:newId(),amount:n,until:Math.floor(Date.now()/1000)+86400,tap:false,from:from.value.trim()||"Админ",text:message.value.trim()||"подарил всем снежинки"});$("dlg").close();toast("Раздача идёт сутки")}),"btn primary wide"),
-    el("h2",{},"Ивенты на минуту"),
-    btn("Тарелки со снежинками",run("ufo",60,true),"btn wide"),
-    ...Object.entries(EVENTS).map(([k,name])=>btn(name,run(k,60,false),"btn wide")),
-    btn("Остановить всё",tryDo(async()=>{await setDoc(doc(db,"config","event"),{type:"",id:newId(),until:0});await setDoc(doc(db,"config","gift"),{id:newId(),amount:1,until:0,tap:false});toast("Остановлено")}),"btn wide danger"),
+    el("div",{className:"online-box"},el("b",{},"Сейчас в сети: "+online.length),el("div",{className:"crowd"},...online.map(u=>el("span",{},profile(u).name)))),
+    el("h2",{},"Игры"),el("div",{className:"muted"},"Приз победителю. Не закрывай сайт, пока идёт игра."),prize,
+    el("div",{className:"tiles grid4"},...Object.entries(PARTY).map(([k,[name,pic]])=>tile(pic,name,start(k)))),
+    el("div",{className:"muted"},"Для «Кто быстрее»:"),question,answer,
+    el("h2",{},"Ивенты"),el("div",{className:"tiles grid4"},...Object.entries(EVENTS).map(([k,[name,pic,secs]])=>tile(pic,name,run(k,secs,k==="ufo")))),
+    el("h2",{},"Раздача всем"),el("div",{className:"muted"},"Снежинок (до 9999):"),amount,el("div",{className:"muted"},"От кого подарок:"),from,el("div",{className:"muted"},"Что написать:"),message,
+    btn("Раздать всем снежинки",tryDo(async()=>{const n=count(amount);if(!n||!confirm("Раздать всем по "+n+" снежинок?"))return;await setDoc(doc(db,"config","gift"),{id:newId(),amount:n,until:Math.floor(Date.now()/1000)+86400,tap:false,from:from.value.trim()||"Админ",text:message.value.trim()||"подарил всем снежинки"});$("dlg").close();toast("Раздача идёт сутки")}),"btn primary wide"),
+    btn("Остановить всё",tryDo(async()=>{if(hosting)hosting.stop=true;await setDoc(doc(db,"config","event"),{type:"",id:newId(),until:0});await setDoc(doc(db,"config","gift"),{id:newId(),amount:1,until:0,tap:false});await setDoc(doc(db,"config","game"),{phase:"off"});toast("Остановлено")}),"btn wide danger"),
     btn("Назад в панель",adminPanel,"btn wide"));
 }
 function snowfall(){
