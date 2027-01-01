@@ -576,6 +576,23 @@ body.quake #view{animation:quake .35s linear infinite}
 #notice{position:fixed;z-index:28;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:#2a1240f2;border:1px solid #c77dff66;box-shadow:0 10px 30px #0008;color:#fff}
 #notice>div{flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}#notice small{opacity:.65}#notice .i{flex:none;width:24px;height:24px}
 #event .stop-event{position:absolute;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));pointer-events:auto;background:#c92a2a;color:#fff}
+#chat[data-wall="night"] #msgs{background:radial-gradient(circle at 20% 30%,#fff 0 1px,transparent 2px) 0 0/90px 90px,radial-gradient(circle at 70% 70%,#cfe0ff 0 1px,transparent 2px) 0 0/130px 130px,linear-gradient(#0b1030,#1a1240)}.wall.w-night{background:radial-gradient(circle at 20% 30%,#fff 0 1px,transparent 2px) 0 0/90px 90px,radial-gradient(circle at 70% 70%,#cfe0ff 0 1px,transparent 2px) 0 0/130px 130px,linear-gradient(#0b1030,#1a1240)}
+#chat[data-wall="violet"] #msgs{background:repeating-linear-gradient(135deg,#0000 0 38px,#f2d98d14 38px 40px),linear-gradient(160deg,#2a0750,#5a189a 45%,#3c096c 70%,#17042c)}.wall.w-violet{background:repeating-linear-gradient(135deg,#0000 0 38px,#f2d98d14 38px 40px),linear-gradient(160deg,#2a0750,#5a189a 45%,#3c096c 70%,#17042c)}
+#chat[data-wall="sunset"] #msgs{background:linear-gradient(#2b1055,#8e2c6b 55%,#c2552f)}.wall.w-sunset{background:linear-gradient(#2b1055,#8e2c6b 55%,#c2552f)}
+#chat[data-wall="forest"] #msgs{background:repeating-linear-gradient(60deg,#0000 0 26px,#ffffff08 26px 28px),linear-gradient(#0c2a1c,#123d28)}.wall.w-forest{background:repeating-linear-gradient(60deg,#0000 0 26px,#ffffff08 26px 28px),linear-gradient(#0c2a1c,#123d28)}
+#chat[data-wall="ocean"] #msgs{background:repeating-radial-gradient(circle at 50% 120%,#0000 0 34px,#ffffff0d 34px 36px),linear-gradient(#08253f,#0d4a63)}.wall.w-ocean{background:repeating-radial-gradient(circle at 50% 120%,#0000 0 34px,#ffffff0d 34px 36px),linear-gradient(#08253f,#0d4a63)}
+#chat[data-wall="candy"] #msgs{background:repeating-linear-gradient(45deg,#5c1a3f 0 22px,#471333 22px 44px)}.wall.w-candy{background:repeating-linear-gradient(45deg,#5c1a3f 0 22px,#471333 22px 44px)}
+#chat[data-wall="snow"] #msgs{background:radial-gradient(circle,#fff 0 2px,transparent 3px) 10px 10px/74px 86px,radial-gradient(circle,#dff1ff 0 1.5px,transparent 2.5px) 40px 50px/58px 64px,linear-gradient(#22344f,#39506e)}.wall.w-snow{background:radial-gradient(circle,#fff 0 2px,transparent 3px) 10px 10px/74px 86px,radial-gradient(circle,#dff1ff 0 1.5px,transparent 2.5px) 40px 50px/58px 64px,linear-gradient(#22344f,#39506e)}
+#chat[data-wall="black"] #msgs{background:linear-gradient(#000,#000)}.wall.w-black{background:linear-gradient(#000,#000)}
+.walls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.wall{height:110px;border-radius:14px;border:2px solid #ffffff22;color:#fff;display:flex;align-items:flex-end;justify-content:center;padding:6px;font:inherit;font-size:12px;cursor:pointer;background:#14121a}
+.wall.on{border-color:#3ddc84}.wall span{background:#000a;border-radius:8px;padding:2px 6px}
+.mines{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;width:min(100%,360px)}
+.mines button{aspect-ratio:1;min-width:0;padding:0;border:0;border-radius:6px;background:#6d2aa8;color:#fff;font:700 15px sans-serif;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.mines button.open{background:#ffffff12}.mines .n2{color:#8ce99a}.mines .n3{color:#ff8787}.mines .n4,.mines .n5,.mines .n6{color:#ffd43b}
+.mines button.flag{background:linear-gradient(135deg,#ffd23f 0 50%,#6d2aa8 50%)}.mines button.bomb{background:radial-gradient(circle,#111 0 34%,#e03131 38%)}
+.leaders{width:100%;display:flex;flex-direction:column;gap:6px}.leaders .row{display:flex;align-items:center;gap:10px;width:100%;text-align:left}.leaders .row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.leaders .row.me{outline:2px solid #c77dff}
+.leaders .row .ava{flex:0 0 44px;width:44px;height:44px;margin:0}.place{flex:0 0 24px;text-align:center}.place.p1{color:#ffd43b}.place.p2{color:#dee2e6}.place.p3{color:#ff922b}
 </style>
 </head>
 <body>
@@ -1190,8 +1207,8 @@ function review(url){
 $("openCam").onclick=openCamera;
 
 /* ---------- игры ---------- */
-const GAMES=[["snake","Змейка",snake],["catch","Лови бананы",bananas],["xo","Крестики-нолики",xo],["memory","Найди пару",memory]];
-function openGames(){openStage("Игры",null,btn("Играть онлайн с друзьями",lobby,"btn primary wide"),el("h2",{},"Одному"),...GAMES.map(([,name,start])=>btn(name,start,"btn primary wide")),btn("Таблица рекордов",records,"btn wide"))}
+const GAMES=[["snake","Змейка",snake],["catch","Лови бананы",bananas],["xo","Крестики-нолики",xo],["memory","Найди пару",memory],["mines","Сапёр",()=>mines()],["flappy","Летающий банан",()=>flappy()]];
+function openGames(){openStage("Игры",null,btn("Играть онлайн с друзьями",lobby,"btn primary wide"),el("h2",{},"Одному"),...GAMES.map(([,name,start])=>btn(name,start,"btn primary wide")),btn("Таблица рекордов",records,"btn wide"),btn("Топ игроков",()=>leaders(),"btn wide"))}
 $("openGames").onclick=openGames;
 async function saveScore(game,score){
   try{const ref=doc(db,"scores",game+"_"+me.uid),old=await getDoc(ref);if(!old.exists()||old.data().score<score){await setDoc(ref,{uid:me.uid,game,score});toast("Новый рекорд: "+score);if(score>=5)earn("rec_"+game)}}catch(e){fail(e)}
@@ -1201,6 +1218,90 @@ function records(){
   const stop=onSnapshot(collection(db,"scores"),s=>{const all=s.docs.map(data);
     out.replaceChildren(...[["snake","Змейка"],["catch","Лови бананы"]].flatMap(([g,n])=>[el("h2",{},n),...all.filter(r=>r.game===g).sort((a,b)=>b.score-a.score).slice(0,10).map((r,i)=>el("div",{className:"glass row"},el("b",{},String(i+1)),el("div",{},profile(r.uid).name),el("b",{},String(r.score))))]))},fail);
   stageStop=stop;
+}
+/* рекорды новых игр хранятся на телефоне: правила Firebase для них не нужны */
+const myBest=k=>Number(store.get("skamR_best_"+k))||0;
+function mines(){
+  const N=9,M=10,info=el("b",{}),board=el("div",{className:"mines"});
+  let bomb,open,flag,over,flagging=false,started=0;
+  const around=i=>{const x=i%N,y=i/N|0,out=[];for(let dy=-1;dy<2;dy++)for(let dx=-1;dx<2;dx++){const a=x+dx,b=y+dy;if((dx||dy)&&a>=0&&b>=0&&a<N&&b<N)out.push(b*N+a)}return out};
+  const mode=btn("",()=>{flagging=!flagging;paintMode()},"btn wide"),paintMode=()=>mode.textContent=flagging?"Режим: ставлю флажки":"Режим: открываю клетки";
+  const cells=Array.from({length:N*N},(_,i)=>{const c=el("button",{type:"button",onclick:()=>tap(i),oncontextmenu:e=>{e.preventDefault();mark(i)}});board.append(c);return c});
+  const paint=()=>{
+    cells.forEach((c,i)=>{
+      const n=around(i).filter(j=>bomb.has(j)).length,boom_=over&&bomb.has(i)&&!flag.has(i);
+      c.className=(open.has(i)?"open n"+n:"")+(flag.has(i)?" flag":"")+(boom_?" bomb":"");
+      c.textContent=open.has(i)&&!bomb.has(i)&&n?n:"";
+    });
+    if(!over)info.textContent="Мин: "+(M-flag.size)+(myBest("mines")?" · Лучшее время: "+myBest("mines")+" с":"");
+  };
+  const mark=i=>{if(over||open.has(i))return;flag.has(i)?flag.delete(i):flag.add(i);paint()};
+  const reset=()=>{bomb=new Set();open=new Set();flag=new Set();over=false;started=0;paintMode();paint()};
+  const tap=i=>{
+    if(over||open.has(i))return;
+    if(flagging){mark(i);return}
+    if(flag.has(i))return;
+    if(!started){const safe=new Set([i,...around(i)]);while(bomb.size<M){const j=Math.random()*N*N|0;if(!safe.has(j))bomb.add(j)}started=Date.now()}
+    if(bomb.has(i)){over=true;info.textContent="Бабах! Попробуй ещё раз";paint();return}
+    const todo=[i];
+    while(todo.length){const j=todo.pop();if(open.has(j))continue;open.add(j);flag.delete(j);if(!around(j).some(k=>bomb.has(k)))todo.push(...around(j))}
+    if(open.size===N*N-M){
+      over=true;const secs=Math.max(1,Math.round((Date.now()-started)/1000)),old=myBest("mines");
+      if(!old||secs<old)store.set("skamR_best_mines",String(secs));
+      info.textContent="Победа за "+secs+" с"+(!old||secs<old?" · это рекорд!":"");
+    }
+    paint();
+  };
+  openStage("Сапёр",openGames,info,board,mode,btn("Заново",reset));
+  reset();
+}
+function flappy(){
+  const W=340,H=440,c=el("canvas",{width:W,height:H,style:"width:min(100%,360px);touch-action:none"}),x=c.getContext("2d"),info=el("b",{});
+  let y,v,pipes,score,raf=0,state,last=0,acc=0;
+  const draw=()=>{
+    x.fillStyle="#17101f";x.fillRect(0,0,W,H);
+    x.fillStyle="#7b2cbf";pipes.forEach(p=>{x.fillRect(p.x,0,52,p.gap-68);x.fillRect(p.x,p.gap+68,52,H)});
+    x.save();x.translate(80,y);x.rotate(Math.max(-.5,Math.min(.9,v*.08)));x.strokeStyle="#ffd23f";x.lineWidth=11;x.lineCap="round";x.beginPath();x.arc(0,-11,17,.5,2.5);x.stroke();x.restore();
+    x.fillStyle="#fff";x.font="700 34px sans-serif";x.textAlign="center";x.fillText(score,W/2,50);
+  };
+  const step=()=>{
+    v+=.34;y+=v;
+    pipes.forEach(p=>p.x-=2.3);
+    if(pipes[pipes.length-1].x<W-180)pipes.push({x:W,gap:110+Math.random()*(H-220)});
+    if(pipes[0].x<-52)pipes.shift();
+    pipes.forEach(p=>{if(!p.done&&p.x+52<66){p.done=true;score++}});
+    if(y<14){y=14;v=0}
+    if(y>H-8||pipes.some(p=>p.x<94&&p.x+52>66&&(y-8<p.gap-68||y+8>p.gap+68))){
+      state="over";const old=myBest("flappy");if(score>old)store.set("skamR_best_flappy",String(score));
+      info.textContent="Конец! Счёт: "+score+(score>old?" · это рекорд!":" · Рекорд: "+old);
+    }
+  };
+  /* шаг 1/60 с независимо от частоты экрана телефона */
+  const loop=t=>{acc+=Math.min(100,t-(last||t));last=t;while(acc>=16.6&&state==="run"){step();acc-=16.6}draw();if(state==="run")raf=requestAnimationFrame(loop)};
+  const reset=()=>{cancelAnimationFrame(raf);y=H/2;v=0;score=0;acc=0;last=0;pipes=[{x:W+40,gap:H/2}];state="ready";info.textContent="Тапай, чтобы лететь. Рекорд: "+myBest("flappy");draw()};
+  c.onpointerdown=e=>{e.preventDefault();if(state==="over"){return}if(state==="ready"){state="run";info.textContent="";raf=requestAnimationFrame(loop)}v=-5.6};
+  openStage("Летающий банан",openGames,info,c,btn("Заново",reset));
+  reset();stageStop=()=>{state="over";cancelAnimationFrame(raf)};
+}
+/* ---------- топ игроков ---------- */
+const TOPS={
+  flakes:["Снежинки",u=>balanceOf(u)],
+  coins:["Монеты",u=>coinsOf(u)],
+  fans:["Подписчики",u=>follows.filter(f=>f.to===u).length]
+};
+function leaders(tab="flakes"){
+  const list=[...people.keys()].filter(u=>!banned.has(u)).map(u=>[u,TOPS[tab][1](u)]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,20);
+  openStage("Топ игроков",openGames,
+    el("div",{className:"tabs"},...Object.entries(TOPS).map(([k,[n]])=>btn(n,()=>leaders(k),"btn"+(k===tab?" on":"")))),
+    el("div",{className:"leaders"},...(list.length?list.map(([u,n],i)=>el("button",{type:"button",className:"glass row"+(u===me.uid?" me":""),onclick:()=>{closeStage();go(u===me.uid?"profile":"user/"+u)}},el("b",{className:"place p"+(i+1)},String(i+1)),avatar(u),el("span",{},who(u)),el("b",{},String(n)))):[el("div",{className:"empty"},"Пока пусто")])));
+}
+/* ---------- обои чата: у каждого свои, хранятся на телефоне ---------- */
+const WALLS=[["","Обычные"],["night","Ночь"],["violet","Фиолетовое золото"],["sunset","Закат"],["forest","Лес"],["ocean","Океан"],["candy","Леденец"],["snow","Снегопад"],["black","Чёрные"]];
+const applyWall=()=>$("chat").dataset.wall=store.get("skamR_wall")||"";
+applyWall();
+function wallpapers(){
+  const now=store.get("skamR_wall")||"";
+  dialog("Обои чата",el("div",{className:"walls"},...WALLS.map(([k,n])=>el("button",{type:"button",className:"wall w-"+k+(k===now?" on":""),onclick:()=>{store.set("skamR_wall",k);applyWall();wallpapers()}},el("span",{},n)))));
 }
 function snake(){
   const N=17,S=20,c=el("canvas",{width:N*S,height:N*S,style:"width:min(100%,360px)"}),x=c.getContext("2d"),info=el("b",{},"Счёт: 0");
@@ -1787,6 +1888,7 @@ $("chatMenu").onclick=()=>{
   const to=peer;if(!to)return;const close=()=>$("dlg").close(),group=isGroup(to);
   dialog(profile(to).name,
     menuItem("search","Найти",()=>{close();$("chatSearch").hidden=false;$("chatSearch").focus()}),
+    menuItem("camera","Обои чата",()=>wallpapers()),
     !group&&menuItem("share","Поделиться контактом",()=>pickPerson("Кому отправить",async other=>{await send(other,{contact:to});toast("Отправлено")},to)),
     menuItem(has("muted",to)?"mute":"bell",has("muted",to)?"Включить уведомления":"Выключить уведомления",async()=>{await toggle("muted",to);close()}),
     menuItem("save","Добавить в папку",async()=>{const name=prompt("Название папки (пусто — убрать из папки)",prefs.folders?.[to]||"");if(name===null)return;await setPref({folders:{[to]:name.trim().slice(0,20)}});close()}),
