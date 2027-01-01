@@ -575,6 +575,7 @@ body.quake #view{animation:quake .35s linear infinite}
 .online-pill[hidden]{display:none}.online-pill i{width:7px;height:7px;border-radius:50%;background:#3ddc84}
 #notice{position:fixed;z-index:28;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:#2a1240f2;border:1px solid #c77dff66;box-shadow:0 10px 30px #0008;color:#fff}
 #notice>div{flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}#notice small{opacity:.65}#notice .i{flex:none;width:24px;height:24px}
+#event .stop-event{position:absolute;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));pointer-events:auto;background:#c92a2a;color:#fff}
 </style>
 </head>
 <body>
@@ -2404,12 +2405,14 @@ function giftPop(from,text,n){
   if(!look.calm)for(let i=0;i<18;i++){const f=el("span",{className:"confetti",style:`left:${Math.random()*100}%;animation-duration:${2.4+Math.random()*2.4}s;animation-delay:${Math.random()*1.6}s`});f.append(icon("flake"));box.append(f)}
   box.append(card);box.onclick=e=>{if(e.target===box)box.remove()};document.body.append(box);
 }
+const newId=()=>Date.now().toString(36);
 function stopShow(){eventTimers.forEach(clearTimeout);eventTimers=[];$("event").replaceChildren();clearSky();wreck.stop();document.body.classList.remove("quake")}
 function playShow(){
   stopShow();
   const left=show?show.until*1000-Date.now():0;if(!me||left<=0||!EVENTS[show.type])return;
   const box=$("event"),span=Math.min(left,120000),label=el("div",{className:"label"},icon(EVENTS[show.type][1]),el("span",{},EVENTS[show.type][0]+(gift&&gift.tap&&gift.id===show.id?": лови тарелки!":"")));
   box.append(label);box.animate([{opacity:0},{opacity:1}],{duration:600});
+  if(isAdmin())box.append(btn("Стоп ивент",tryDo(async()=>{stopShow();await setDoc(doc(db,"config","event"),{type:"",id:newId(),until:0})}),"btn stop-event"));
   eventTimers.push(setTimeout(()=>label.remove(),5000),setTimeout(()=>{box.animate([{opacity:1},{opacity:0}],{duration:800,fill:"forwards"}).onfinish=function(){this.cancel();stopShow()}},span));
   if(look.calm)return;
   const every=(t,fn)=>{const run=()=>{fn();eventTimers.push(setTimeout(run,t))};run()};
@@ -2436,7 +2439,8 @@ function startEvents(){
   let lastEvent="";
   subs.push(onSnapshot(doc(db,"config","event"),s=>{const next=s.exists()?s.data():null;if(!next||next.id===lastEvent)return;lastEvent=next.id;show=next;playShow()},()=>{}));
   subs.push(onSnapshot(doc(db,"config","notice"),s=>{notice=s.exists()?s.data():null;paintNotice()},()=>{}));
-  subs.push(onSnapshot(doc(db,"config","wheel"),s=>showWheel(s.exists()?s.data():null),()=>{}));
+  let wheelLive=false;
+  subs.push(onSnapshot(doc(db,"config","wheel"),s=>{showWheel(s.exists()?s.data():null,wheelLive);if(!s.metadata?.fromCache)wheelLive=true},()=>{}));
   subs.push(onSnapshot(doc(db,"config","auto"),s=>{auto=s.exists()?s.data():null},()=>{}));
   subs.push(onSnapshot(doc(db,"config","game"),s=>gameNews(s.exists()?s.data():null),()=>{}));
   subs.push(onSnapshot(doc(db,"config","gift"),s=>{gift=s.exists()?s.data():null;takeGift(false)},()=>{}));
@@ -2842,8 +2846,8 @@ async function spinWheel(count,prize,everyone){
   finally{spinBusy=false}
 }
 function closeWheel(){wheelTimers.forEach(clearTimeout);wheelTimers=[];$("wheelpop")?.remove()}
-function showWheel(w){
-  if(!me||!w||w.id===wheelSeen||!w.winners?.length||(ms(w.at)&&Date.now()-ms(w.at)>15000))return;
+function showWheel(w,live){
+  if(!me||!w||w.id===wheelSeen||!w.winners?.length||(!live&&ms(w.at)&&Date.now()-ms(w.at)>15000))return;
   wheelSeen=w.id;closeWheel();
   const seg=w.pool,n=seg.length,step=360/n,first=w.winners[0],target=seg.indexOf(first);
   const colors=["#9d4edd","#ff5b91","#ff9f1c","#2fb36b","#1c9fd6","#5a4fcf"];
@@ -2887,7 +2891,7 @@ function autoTick(){
   if(!me||!auto?.on||!(auto.every>0)||document.hidden)return;
   const size=auto.every*60000,slot=Math.floor(Date.now()/size);
   if(slot===autoDone||Date.now()-slot*size>30000||Date.now()-slot*size<1500)return;
-  if((show&&show.until*1000>Date.now())||!arena().hidden||$("wheelpop"))return;
+  if((show&&show.until*1000>Date.now())||!arena().hidden||$("wheelpop")||!$("call").hidden||document.activeElement?.matches("input,textarea"))return;
   autoDone=slot;
   const type=AUTO_LIST[(slot*7+3)%AUTO_LIST.length];
   show={type,id:"auto"+slot,until:Math.floor(Date.now()/1000)+Math.min(25,EVENTS[type][2])};playShow();
@@ -3018,7 +3022,6 @@ function abusePanel(){
   const autoAmount=el("input",{type:"number",min:0,max:9999,value:auto?.amount??20,inputMode:"numeric",ariaLabel:"Снежинок за автоивент"});
   const question=el("input",{placeholder:"Вопрос (пусто — пример по математике)",maxLength:150,ariaLabel:"Вопрос"}),answer=el("input",{placeholder:"Правильный ответ",maxLength:100,ariaLabel:"Ответ"});
   const count=input=>{const n=Math.trunc(Number(input.value));if(!(n>0&&n<=9999)){toast("От 1 до 9999 снежинок");return 0}return n};
-  const newId=()=>Date.now().toString(36);
   const tile=(pic,name,fn)=>{const b=btn("",tryDo(fn),"tile");b.append(icon(pic),el("span",{},name));return b};
   const start=type=>async()=>{
     const n=count(prize);if(!n)return;let q=question.value.trim(),a=answer.value.trim();
@@ -3049,7 +3052,7 @@ function abusePanel(){
     el("h2",{},"Ивенты"),el("div",{className:"tiles grid4"},...Object.entries(EVENTS).map(([k,[name,pic,secs]])=>tile(pic,name,run(k,secs,k==="ufo")))),
     el("h2",{},"Раздача всем"),el("div",{className:"muted"},"Снежинок (до 9999):"),amount,el("div",{className:"muted"},"От кого подарок:"),from,el("div",{className:"muted"},"Что написать:"),message,
     btn("Раздать всем снежинки",tryDo(async()=>{const n=count(amount);if(!n||!confirm("Раздать всем по "+n+" снежинок?"))return;await setDoc(doc(db,"config","gift"),{id:newId(),amount:n,until:Math.floor(Date.now()/1000)+86400,tap:false,from:from.value.trim()||"Админ",text:message.value.trim()||"подарил всем снежинки"});$("dlg").close();toast("Раздача идёт сутки")}),"btn primary wide"),
-    btn("Остановить всё",tryDo(async()=>{if(hosting)hosting.stop=true;await setDoc(doc(db,"config","event"),{type:"",id:newId(),until:0});await setDoc(doc(db,"config","gift"),{id:newId(),amount:1,until:0,tap:false});await setDoc(doc(db,"config","game"),{phase:"off"});toast("Остановлено")}),"btn wide danger"),
+    btn("Остановить всё",tryDo(async()=>{if(hosting)hosting.stop=true;await setDoc(doc(db,"config","event"),{type:"",id:newId(),until:0});await setDoc(doc(db,"config","gift"),{id:newId(),amount:1,until:0,tap:false});await setDoc(doc(db,"config","game"),{phase:"off"});await setDoc(doc(db,"config","notice"),{id:newId(),text:"",until:0});if(auto?.on)await setDoc(doc(db,"config","auto"),{on:false,every:auto.every,amount:auto.amount});toast("Остановлено")}),"btn wide danger"),
     btn("Назад в панель",adminPanel,"btn wide"));
 }
 function snowfall(){
